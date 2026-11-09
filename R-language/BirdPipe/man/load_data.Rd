@@ -9,7 +9,7 @@ load_data(BirdPipe.folder, threshold = 0, geojson.folder = "geojson")
 \arguments{
 \item{BirdPipe.folder}{The name of the BirdPipe folder}
 
-\item{threshold}{Classification threshold to be used to filter the data}
+\item{threshold}{Classification score threshold to be used to filter the data}
 
 \item{geojson.folder}{The name of the geojson folder within the  BirdPipe data folder}
 }

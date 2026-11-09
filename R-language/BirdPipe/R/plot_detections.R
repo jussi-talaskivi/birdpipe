@@ -4,7 +4,7 @@
 #' @param BirdPipe.data A BirdPipe data object
 #' @param name.to.use Which names to use for the species
 #' @param species.order In which order to show the species ("alphabetical" or "number_of_detections")
-#' @param threshold Classification threshold to be used to filter the data (influences number of detected species)
+#' @param threshold Classification score threshold to be used to filter the data (influences number of detected species)
 #' @param jitter the amount of random jitter added to shows overlapping datapoints
 #' @return NULL
 #' @examples
@@ -17,7 +17,7 @@ plot_detections = function(BirdPipe.data,
                            jitter = 0,
                            threshold = 0){
 
-  detections = droplevels(BirdPipe.data$detections[BirdPipe.data$detections$probability>=threshold,])
+  detections = droplevels(BirdPipe.data$detections[BirdPipe.data$detections$classification_score>=threshold,])
   detections$name = detections[,name.to.use]
   plot.order = sort(names(table(detections$name)))
   if(species.order=="number_of_detections"){

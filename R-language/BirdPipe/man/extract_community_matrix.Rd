@@ -13,12 +13,12 @@ extract_community_matrix(
 \arguments{
 \item{BirdPipe.data}{A BirdPipe data object}
 
-\item{threshold}{Classification threshold to be used to filter the data (influences number of detected species)}
+\item{threshold}{Classification score threshold to be used to filter the data (influences number of detected species)}
 
 \item{name.to.use}{Which names to use for the species}
 }
 \value{
-A community matrix, i.e. samples (=segments) times species matrix
+A community matrix, i.e. sampling events times species matrix
 }
 \description{
 Extracts a community matrix from BirdPipe data

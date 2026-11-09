@@ -6,10 +6,10 @@
 #' @param show.map Boolean variable (TRUE/FALSE) describing whether map is to be plotted
 #' @param background.map optional terra/SpatRaster object to be plotted as background map
 #' @param show.number.of.species Boolean variable (TRUE/FALSE) describing whether number of detected species is shown
-#' @param threshold Classification threshold to be used to filter the data (influences number of detected species)
-#' @param show.segment.id Boolean variable (TRUE/FALSE) describing whether segment id:s are shown
+#' @param threshold Classification score threshold to be used to filter the data (influences number of detected species)
+#' @param show.sampling.event.id Boolean variable (TRUE/FALSE) describing whether sampling event id:s are shown
 #' @param number.of.species.color color for plotting number of species
-#' @param segment.id.color color for plotting segmend id:s
+#' @param sampling.event.id.color color for plotting sampling event id:s
 #' @param jitter the amount of random jitter added to spatial locations to avoid their possible overlap (proportional to data extent)
 #' @param spatial.buffer size of margins added to the map (proportional to data extent)
 #' @return NULL
@@ -24,19 +24,19 @@ plot_recordings = function(BirdPipe.data,
                            background.map = NULL,
                            show.number.of.species = FALSE,
                            threshold = 0,
-                           show.segment.id = FALSE,
+                           show.sampling.event.id = FALSE,
                            number.of.species.color = "white",
-                           segment.id.color = "white",
+                           sampling.event.id.color = "white",
                            jitter = 0,
                            spatial.buffer = 1){
 
-  detections = droplevels(BirdPipe.data$detections[BirdPipe.data$detections$probability>=threshold,])
+  detections = droplevels(BirdPipe.data$detections[BirdPipe.data$detections$classification_score>=threshold,])
 
   if(show.timeline){
     no.coordinates = is.na(BirdPipe.data$recordings$latitude)
     plot(BirdPipe.data$recordings$timestamp,
          BirdPipe.data$recordings$device,
-         pch = 16, col=BirdPipe.data$recordings$segment,
+         pch = 16, col=BirdPipe.data$recordings$sampling_event,
          xlab ="",ylab="",yaxt="n",
          main = "Recording timeline")
 
@@ -49,16 +49,16 @@ plot_recordings = function(BirdPipe.data,
   }
 
   if(show.map){
-    segments = levels(BirdPipe.data$recordings$segment)
-    lonlatnm = matrix(NA,nrow=length(segments),ncol=4)
-    rownames(lonlatnm) = segments
+    sampling_events = levels(BirdPipe.data$recordings$sampling_event)
+    lonlatnm = matrix(NA,nrow=length(sampling_events),ncol=4)
+    rownames(lonlatnm) = sampling_events
     colnames(lonlatnm) = c("longitude","latitude","recordings","species")
-    for(segment in segments){
-      sel = which(BirdPipe.data$recordings$segment==segment)
-      lonlatnm[segment,c(1,2)] = as.numeric(BirdPipe.data$recordings[sel[1],c("segment.longitude","segment.latitude")])
-      lonlatnm[segment,3] = length(sel)
+    for(sampling_event in sampling_events){
+      sel = which(BirdPipe.data$recordings$sampling_event==sampling_event)
+      lonlatnm[sampling_event,c(1,2)] = as.numeric(BirdPipe.data$recordings[sel[1],c("sampling_event.longitude","sampling_event.latitude")])
+      lonlatnm[sampling_event,3] = length(sel)
       sel2 = detections$audio_filename %in% rownames(BirdPipe.data$recordings)[sel]
-      lonlatnm[segment,4] = length(unique(detections$species_name[sel2]))
+      lonlatnm[sampling_event,4] = length(unique(detections$species_name[sel2]))
     }
     dlat = 110.574
     dlon = 111.320*cos(2*pi*mean(lonlatnm[,2])/360)
@@ -89,10 +89,10 @@ plot_recordings = function(BirdPipe.data,
     }
     for(i in 1:nrow(lonlatnm)){
       points(lonlatnm[i,1],lonlatnm[i,2],pch=16,
-             col = factor(rownames(lonlatnm),levels = segments)[i],
+             col = factor(rownames(lonlatnm),levels = sampling_events)[i],
              cex=1+2*sqrt(lonlatnm[i,3]/max(lonlatnm[,3])))
       if(show.number.of.species) text(lonlatnm[i,1],lonlatnm[i,2],lonlatnm[i,4],col = number.of.species.color)
-      if(show.segment.id) text(lonlatnm[i,1],lonlatnm[i,2],rownames(lonlatnm)[i],col = segment.id.color, cex=0.5)
+      if(show.sampling.event.id) text(lonlatnm[i,1],lonlatnm[i,2],rownames(lonlatnm)[i],col = sampling.event.id.color, cex=0.5)
     }
   }
 }

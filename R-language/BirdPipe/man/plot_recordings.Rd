@@ -11,9 +11,9 @@ plot_recordings(
   background.map = NULL,
   show.number.of.species = FALSE,
   threshold = 0,
-  show.segment.id = FALSE,
+  show.sampling.event.id = FALSE,
   number.of.species.color = "white",
-  segment.id.color = "white",
+  sampling.event.id.color = "white",
   jitter = 0,
   spatial.buffer = 1
 )
@@ -29,13 +29,13 @@ plot_recordings(
 
 \item{show.number.of.species}{Boolean variable (TRUE/FALSE) describing whether number of detected species is shown}
 
-\item{threshold}{Classification threshold to be used to filter the data (influences number of detected species)}
+\item{threshold}{Classification score threshold to be used to filter the data (influences number of detected species)}
 
-\item{show.segment.id}{Boolean variable (TRUE/FALSE) describing whether segment id:s are shown}
+\item{show.sampling.event.id}{Boolean variable (TRUE/FALSE) describing whether sampling event id:s are shown}
 
 \item{number.of.species.color}{color for plotting number of species}
 
-\item{segment.id.color}{color for plotting segmend id:s}
+\item{sampling.event.id.color}{color for plotting sampling event id:s}
 
 \item{jitter}{the amount of random jitter added to spatial locations to avoid their possible overlap (proportional to data extent)}
 

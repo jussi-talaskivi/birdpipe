@@ -7,23 +7,26 @@
 extract_validated_community_matrix(
   BirdPipe.data = BirdPipe.data,
   manual.validation.file = NULL,
+  n = 1,
   validated = c("Y")
 )
 }
 \arguments{
 \item{BirdPipe.data}{A BirdPipe data object}
 
-\item{manual.validation.file}{Excel file of manual validation results}
+\item{manual.validation.file}{Name of excel file where manual validation results are written (without the .xlsx extension)}
+
+\item{n}{Number of highest classifications to utilize}
 
 \item{validated}{Which strings are considered as validated detections}
 }
 \value{
-A community matrix, i.e. samples (=segments) times species matrix
+A community matrix, i.e. sampling events times species matrix
 }
 \description{
 Extracts a validated community matrix from BirdPipe data and manual validation file
 }
 \examples{
-BirdPipe.data = load_data(BirdPipe.folder = "BirdPipe_demo_data", tgre);
-extract_validated_community_matrix(BirdPipe.data = BirdPipe.data, manual.validation.file = "detections_validated.xlsx", validated = c("Y","YM"));
+BirdPipe.data = load_data(BirdPipe.folder = "BirdPipe_demo_data");
+extract_validated_community_matrix(BirdPipe.data = BirdPipe.data, manual.validation.file = "detections_validated", n = 1, validated = c("Y","YM"));
 }

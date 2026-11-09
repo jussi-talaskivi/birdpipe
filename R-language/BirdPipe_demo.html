@@ -12,7 +12,7 @@
 
 <meta name="author" content="Anonymized" />
 
-<meta name="date" content="2026-09-06" />
+<meta name="date" content="2026-11-08" />
 
 <title>BirdPipe demo</title>
 
@@ -341,7 +341,7 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 <h1 class="title toc-ignore">BirdPipe demo</h1>
 <h4 class="author">Anonymized</h4>
-<h4 class="date">2026-09-06</h4>
+<h4 class="date">2026-11-08</h4>
 
 
 
@@ -502,9 +502,9 @@ number of recordings in which each species was detected.</p>
 learning classifications that the BirdPipe device has performed through
 edge computing. Such classifications are likely to include errors. The
 most reliable way to remove classification errors is through manual
-validation by an expert. With passive acoustic monitoring the data can
-contain excessive amounts of audio, making it unfeasible to go manually
-through all recordings. From the users perspective, often it is
+validation by an expert user. With passive acoustic monitoring the data
+can contain excessive amounts of audio, making it unfeasible to go
+manually through all recordings. From the users perspective, often it is
 sufficient to validate just the community data matrix rather than each
 individual vocalization. To enable doing so in a cost-effective manner,
 BirdPipe implements the <code>top_n_classifications</code> function,
@@ -545,21 +545,24 @@ described data, the file includes a column called
 <code>manual_validation</code> which has initially missing
 (<code>NA</code>) values for all cells, as exemplified here for the
 Eurasian Bullfinch:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">library</span>(xlsx)</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>xlsx<span class="sc">::</span><span class="fu">read.xlsx</span>(<span class="at">file =</span><span class="st">&quot;detections_to_validate-1.xlsx&quot;</span>, <span class="at">sheetIndex =</span> <span class="st">&quot;Eurasian Bullfinch&quot;</span>)</span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt;                sampling_event                          audio_filename</span></span>
-<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; 1 field-3 2025-12-22 11:47:12 field-3_2025-12-22T10_00_05.011224Z.wav</span></span>
-<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt; 2 field-4 2025-12-22 11:28:03 field-4_2025-12-22T10_05_03.011300Z.wav</span></span>
-<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt;   classification_score offset_s manual_validation</span></span>
-<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt; 1            0.9260905        2                NA</span></span>
-<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt; 2            0.9358305       28                NA</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">library</span>(readxl) </span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>readxl<span class="sc">::</span><span class="fu">read_xlsx</span>(<span class="at">path =</span><span class="st">&quot;detections_to_validate-1.xlsx&quot;</span>, <span class="at">sheet =</span> <span class="st">&quot;Eurasian Bullfinch&quot;</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 5</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt;   sampling_event  audio_filename classification_score offset_s manual_validation</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;           &lt;chr&gt;                         &lt;dbl&gt;    &lt;dbl&gt; &lt;chr&gt;            </span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; 1 field-3 2025-1… field-3_2025-…                0.926        2 NA               </span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt; 2 field-4 2025-1… field-4_2025-…                0.936       28 NA</span></span></code></pre></div>
 <p>The task of the user is then to fill in the
 <code>manual_validation</code> column. The user may use e.g. the letters
 <code>Y</code> (yes) and <code>N</code> (no) to indicate cases where the
 species was or was not present, and <code>YM</code> (yes, maybe) and
 <code>NM</code> (no, maybe) to indicate cases where the user is not
-certain. The script below enables the user to go through the
-classifications with the highest score, as selected with
+certain. By explicitly noting uncertain identifications, the user may
+decide later whether only certain identifications or also uncertain
+identifications should be accounted for, enabling a sensitivity analysis
+that compares the results between these two alternatives. The script
+below enables the user to go through the classifications with the
+highest score, as selected with
 <code>classifications.to.validate = highest.classifications[[1]]</code>.
 In the script, the <code>play_sound</code> function is used to play the
 vocalizations of highest classification score. If you are a Mac user,
@@ -589,20 +592,19 @@ which vocalization is to be validated is shown in the console.</p>
 <code>detections_validated-2.xlsx</code>, and then filled in the
 validation data by entering the values while listening through the
 highest classifications utilizing the script above. This is how the file
-with expert validations looks like for the example species of the
-Eurasian Bullfinch:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>xlsx<span class="sc">::</span><span class="fu">read.xlsx</span>(<span class="at">file =</span><span class="st">&quot;detections_validated-1.xlsx&quot;</span>, <span class="at">sheetIndex =</span> <span class="st">&quot;Eurasian Bullfinch&quot;</span>)</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt;                sampling_event                          audio_filename</span></span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt; 1 field-3 2025-12-22 11:47:12 field-3_2025-12-22T10_00_05.011224Z.wav</span></span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; 2 field-4 2025-12-22 11:28:03 field-4_2025-12-22T10_05_03.011300Z.wav</span></span>
-<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt;   classification_score offset_s manual_validation</span></span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt; 1            0.9260905        2                 Y</span></span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt; 2            0.9358305       28                 Y</span></span></code></pre></div>
+with user validations looks like for the example species of the Eurasian
+Bullfinch:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>readxl<span class="sc">::</span><span class="fu">read_xlsx</span>(<span class="at">path =</span> <span class="st">&quot;detections_validated-1.xlsx&quot;</span>, <span class="at">sheet =</span> <span class="st">&quot;Eurasian Bullfinch&quot;</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 5</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt;   sampling_event  audio_filename classification_score offset_s manual_validation</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;           &lt;chr&gt;                         &lt;dbl&gt;    &lt;dbl&gt; &lt;chr&gt;            </span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt; 1 field-3 2025-1… field-3_2025-…                0.926        2 Y                </span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt; 2 field-4 2025-1… field-4_2025-…                0.936       28 Y</span></span></code></pre></div>
 <p>We next use the <code>extract_validated_community_matrix</code>
 function to read in the validation file and extract a community matrix
-based on the expert validations, considering here both <code>Y</code>
-and <code>YM</code> as validated vocalizations, and using the combined
-results of the top-2 validation (i.e.,
+based on the expert user validations, considering here both
+<code>Y</code> and <code>YM</code> as validated vocalizations, and using
+the combined results of the top-2 validation (i.e.,
 detections_validated-1.xlsx<code>and</code>detections_validated-2.xlsx`).</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>Y.expert <span class="ot">=</span> BirdPipe<span class="sc">::</span><span class="fu">extract_validated_community_matrix</span>(<span class="at">BirdPipe.data =</span> BirdPipe.data,</span>
 <span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>                                      <span class="at">manual.validation.file =</span> <span class="st">&quot;detections_validated&quot;</span>,</span>
@@ -650,12 +652,10 @@ detections_validated-1.xlsx<code>and</code>detections_validated-2.xlsx`).</p>
 </table>
 <p>This matrix contains ones for cases where the species was detected by
 edge computing and was validated by an expert. We may multiply this
-matrix with the matrix <code>Y.edge.computing</code> to keep the
-abundance about how many times each species was detected, yet keeping
-only sampling event-species combinations for which there is a validated
-detection. We also remove species for which there are no validated
-detections. This results in the final community data matrix that we
-recommend to be used as a starting point for downstream analyses.</p>
+matrix with the matrix <code>Y.edge.computing</code> to generate a
+matrix of count data: the number of recordings in which each species was
+detected, keeping only sampling event-species combinations for which
+there is a validated detection.</p>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>Y <span class="ot">=</span> Y.edge.computing<span class="sc">*</span>Y.expert</span>
 <span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>Y <span class="ot">=</span> Y[,<span class="fu">colSums</span>(Y)<span class="sc">&gt;</span><span class="dv">0</span>]</span>
 <span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="fu">kable</span>(Y, <span class="at">caption =</span> <span class="st">&quot;Final community data matrix for downstream analyses&quot;</span>)</span></code></pre></div>
@@ -690,24 +690,25 @@ recommend to be used as a starting point for downstream analyses.</p>
 </tr>
 </tbody>
 </table>
-<p>We note that even if the expert would not make any mistakes in the
-manual validation, the final community data matrix can still contain
-errors. Most importantly, the matrix may contain false negatives, i.e.,
-zero entries even if the species was actually there. This can happen if
-edge computing did not detect the species to start with, in which case
-the species was not included in manual validation. It can also happen if
-the classification with top-n highest classification scores did not
-actually represent the species, but some other classification with lower
-score would actually have represented the species. In spite of these
-limitations, we consider the community data matrix constructed by the
-here illustrated procedure as a robust starting point for downstream
-analyses. Most importantly, if the expert did not make any mistakes,
-there are no false positives in the sense that all non-zero entries
-correspond to actual presence of the species.</p>
-<p>For more advanced analyses, the function
+<p>While such count data matrix may be considered as proxy of abundance
+or residence or breeding status of the species, we note that even if the
+user would not make any mistakes in the manual validation, the count
+data matrix can still contain errors. Most importantly, the matrix may
+contain false negatives, i.e., zero entries even if the species was
+actually there. This can happen if edge computing did not detect the
+species to start with, in which case the species was not included in
+manual validation. It can also happen if the classification with top-n
+highest classification scores did not actually represent the species,
+but some other classification with lower score would actually have
+represented the species. Furthermore, the approach of filtering the
+count data by confirmed sampling event level detections does not
+validate the counts themselves, and hence they should be considered as a
+noisy proxy.</p>
+<p>To better control for uncertainty in the recording-level detections
+and hence on the count data, the function
 <code>calibrate_classifier</code> provides functionality to parameterize
 a detection model that converts classification scores to calibrated
-detection probabilities. While the example data do not contain a
+classification probabilities. While the example data do not contain a
 sufficient number of samples for finalizing the calibration process, the
 script below can be used to start the calibration process.</p>
 <div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>BirdPipe<span class="sc">::</span><span class="fu">calibrate_classifier</span>(<span class="at">BirdPipe.data =</span> BirdPipe.data, </span>

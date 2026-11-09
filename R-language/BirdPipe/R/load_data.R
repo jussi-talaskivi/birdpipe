@@ -2,7 +2,7 @@
 #'
 #' Loads BirdPipe geojson data: recordings and species detections
 #' @param BirdPipe.folder The name of the BirdPipe folder
-#' @param threshold Classification threshold to be used to filter the data
+#' @param threshold Classification score threshold to be used to filter the data
 #' @param geojson.folder The name of the geojson folder within the  BirdPipe data folder
 #' @return A named list with elements $recordings and $detections
 #' @return A BirdPipe data object
@@ -45,23 +45,23 @@ load_data = function(BirdPipe.folder,
     recordings$models = NULL
     all.recordings = rbind(all.recordings,recordings)
   }
-  all.detections = subset(all.detections, probability>threshold)
+  all.detections = subset(all.detections, classification_score>threshold)
 
-  all.recordings$segment.latitude = NA
-  all.recordings$segment.longitude = NA
-  all.recordings$segment = paste(all.recordings$device, all.recordings$segment)
-  all.recordings$segment = as.factor(all.recordings$segment)
-  for(segment in levels(all.recordings$segment)){
-    sel = which(all.recordings$segment==segment)
+  all.recordings$sampling_event.latitude = NA
+  all.recordings$sampling_event.longitude = NA
+  all.recordings$sampling_event = paste(all.recordings$device, all.recordings$sampling_event)
+  all.recordings$sampling_event = as.factor(all.recordings$sampling_event)
+  for(sampling_event in levels(all.recordings$sampling_event)){
+    sel = which(all.recordings$sampling_event==sampling_event)
     me.lat = mean(all.recordings$latitude[sel],na.rm = T)
     me.lon = mean(all.recordings$longitude[sel],na.rm = T)
-    all.recordings$segment.longitude[sel] = me.lon
-    all.recordings$segment.latitude[sel] = me.lat
+    all.recordings$sampling_event.longitude[sel] = me.lon
+    all.recordings$sampling_event.latitude[sel] = me.lat
   }
-  no.coordinates = which(is.na(all.recordings$segment.latitude))
+  no.coordinates = which(is.na(all.recordings$sampling_event.latitude))
   if(length(no.coordinates)>0){
     print("No coordinates: ")
-    print(as.character(unique(all.recordings[no.coordinates,]$segment)))
+    print(as.character(unique(all.recordings[no.coordinates,]$sampling_event)))
   }
 
   BirdPipe = list()

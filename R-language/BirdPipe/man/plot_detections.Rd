@@ -21,7 +21,7 @@ plot_detections(
 
 \item{jitter}{the amount of random jitter added to shows overlapping datapoints}
 
-\item{threshold}{Classification threshold to be used to filter the data (influences number of detected species)}
+\item{threshold}{Classification score threshold to be used to filter the data (influences number of detected species)}
 }
 \description{
 Plots BirdPipe detections as timeline
