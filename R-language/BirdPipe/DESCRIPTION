@@ -4,8 +4,8 @@ Title: R-package for managing the workflow with the BirdPipe recording device
 Version: 0.1.0
 Authors@R: c(
     person(
-      "NN", "Anonymized",
-      email = "anonymized@email",
+      "Otso", "Ovaskainen",
+      email = "otso.t.ovaskainen@jyu.fi",
       role = c("aut", "cre")
     )
   )
